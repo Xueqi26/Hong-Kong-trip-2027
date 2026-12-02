@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Hong Kong Trip · December 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="gfont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;600;800&display=swap">
+<style>
+:root{
+  --bg:#0b0b1a; --bg2:#1a0f2e; --card:rgba(20,20,45,.78); --text:#f4f4ff; --muted:#a9a9c8;
+  --accent:#ff2d95; --accent2:#00e5ff; --line:rgba(255,255,255,.14); --input:rgba(255,255,255,.07);
+  --glow:0 0 6px var(--accent),0 0 22px var(--accent);
+  --font:'Noto Sans HK',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;-webkit-font-smoothing:antialiased;font-family:var(--font),'Noto Sans HK',sans-serif;color:var(--text);min-height:100vh;
+  background:linear-gradient(160deg,var(--bg),var(--bg2));background-attachment:fixed;line-height:1.5}
+body.hasbg{background:var(--bgimg) center/cover fixed no-repeat}
+body.hasbg::before{content:"";position:fixed;inset:0;background:var(--ov);z-index:-1}
+a{color:var(--accent2)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 80px}
+
+/* hero */
+.hero{position:relative;text-align:center;padding:48px 16px 120px;overflow:hidden}
+.hero .zh{font-size:clamp(46px,12vw,110px);font-weight:800;letter-spacing:.12em;color:var(--accent);text-shadow:var(--glow);margin:0;line-height:1.1}
+.hero input.title{font-size:clamp(22px,5vw,38px);font-weight:800;text-align:center;background:none;border:none;color:var(--text);width:100%;outline:none;border-bottom:2px dashed transparent}
+.hero input.title:focus,.hero input.sub:focus{border-bottom-color:var(--accent2)}
+.hero input.sub{font-size:16px;text-align:center;background:none;border:none;color:var(--muted);width:100%;outline:none;border-bottom:2px dashed transparent}
+.dates{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;align-items:center}
+.count{display:inline-block;margin-top:16px;padding:8px 20px;border-radius:999px;border:2px solid var(--accent2);color:var(--accent2);font-weight:600;box-shadow:0 0 14px color-mix(in srgb,var(--accent2) 50%,transparent)}
+.skyline{position:absolute;left:0;right:0;bottom:0;width:100%;height:110px;color:var(--accent2);opacity:.35;pointer-events:none}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--card);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);justify-content:center}
+nav a{white-space:nowrap;text-decoration:none;color:var(--text);padding:6px 14px;border-radius:999px;font-size:14px;border:1px solid transparent}
+nav a:hover{border-color:var(--accent);color:var(--accent)}
+
+/* cards */
+section{margin-top:28px}
+h2{margin:0 0 12px;font-size:22px;color:var(--accent);text-shadow:var(--glow);display:flex;align-items:center;gap:8px}
+h2 small{font-size:13px;color:var(--muted);text-shadow:none;font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.row>input[type=text],.row>input[type=number],.row>input[type=date],.row>input:not([type]){flex:1;min-width:120px}
+input,textarea,select{font:inherit;-webkit-appearance:none;appearance:none;color:var(--text);background:var(--input);border:1px solid var(--line);border-radius:8px;padding:8px 10px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent2)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:20px;height:20px;accent-color:var(--accent);flex:none;padding:0}
+input[type=date]{color-scheme:dark light;min-height:40px}
+textarea{width:100%;min-height:160px;resize:vertical}
+button{font:inherit;-webkit-appearance:none;appearance:none;cursor:pointer;color:var(--text);background:var(--input);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button:hover{border-color:var(--accent2);color:var(--accent2)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.pri:hover{color:#fff;filter:brightness(1.1)}
+button.x{padding:4px 9px;color:var(--muted)}
+button.x:hover{color:#ff5470;border-color:#ff5470}
+.day{border-left:4px solid var(--accent)}
+.day .head{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.day .head input[type=text]{flex:1;min-width:160px;font-weight:600}
+.item input.t{max-width:110px;min-width:90px;flex:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--accent2)}
+.stat span{font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);font-style:italic;margin:6px 0}
+.row.done input[type=text]{text-decoration:line-through;opacity:.55}
+
+/* theme drawer */
+#themeBtn{position:fixed;right:16px;bottom:16px;z-index:40;border-radius:999px;padding:12px 18px;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,100%);z-index:50;background:var(--bg);color:var(--text);border-left:2px solid var(--accent);padding:18px;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateX(105%);transition:transform .25s}
+#drawer.open{transform:none}
+#drawer h3{margin:16px 0 8px;font-size:15px;color:var(--accent2)}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.preset{padding:10px;border-radius:10px;text-align:left;border:2px solid var(--line);font-weight:600;font-size:13px}
+.preset.on{border-color:var(--accent)}
+.preset i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px}
+#drawer label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+#drawer input[type=text],#drawer select{width:100%}
+.flash{position:fixed;left:16px;bottom:16px;background:var(--accent2);color:#000;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;z-index:60}
+.flash.on{opacity:1}
+#syncStatus{position:fixed;left:16px;top:70px;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;color:var(--muted)}
+footer{margin-top:40px;text-align:center;color:var(--muted);font-size:13px}
+footer .row{justify-content:center}
+@supports (-webkit-touch-callout:none){
+  body.hasbg{background-attachment:scroll}
+  .card,nav{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+}
+@media print{nav,#themeBtn,#drawer,button,.skyline{display:none!important}body{background:#fff!important;color:#000}.card{background:#fff;border-color:#ccc}h2,.hero .zh{color:#000;text-shadow:none}input,textarea{color:#000;border:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <p class="zh">香港</p>
+  <input class="title" data-p="title" type="text" placeholder="Trip title">
+  <input class="sub" data-p="subtitle" type="text" placeholder="Subtitle / who's going">
+  <div class="dates">
+    <span>From</span><input type="date" data-p="start" id="start">
+    <span>to</span><input type="date" data-p="end" id="end">
+  </div>
+  <div class="count" id="count"></div>
+  <svg class="skyline" viewBox="0 0 1000 110" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+    <rect x="0" y="70" width="40" height="40"/><rect x="45" y="50" width="30" height="60"/><rect x="80" y="62" width="45" height="48"/>
+    <rect x="130" y="30" width="34" height="80"/><rect x="168" y="55" width="28" height="55"/><rect x="200" y="20" width="40" height="90"/>
+    <polygon points="262,110 262,18 272,18 276,0 280,18 290,18 290,110"/>
+    <rect x="296" y="45" width="38" height="65"/><rect x="338" y="60" width="30" height="50"/><rect x="372" y="28" width="46" height="82"/>
+    <rect x="424" y="52" width="34" height="58"/><rect x="462" y="12" width="36" height="98"/><rect x="502" y="40" width="40" height="70"/>
+    <rect x="548" y="64" width="30" height="46"/><rect x="582" y="24" width="42" height="86"/><rect x="630" y="50" width="34" height="60"/>
+    <polygon points="672,110 672,26 688,26 692,6 696,26 712,26 712,110"/><rect x="718" y="58" width="36" height="52"/>
+    <rect x="758" y="36" width="40" height="74"/><rect x="802" y="66" width="30" height="44"/><rect x="836" y="22" width="38" height="88"/>
+    <rect x="878" y="52" width="34" height="58"/><rect x="916" y="68" width="36" height="42"/><rect x="956" y="44" width="44" height="66"/>
+  </svg>
+</header>
+
+<nav>
+  <a href="#itinerary">🗓 Itinerary</a><a href="#bookings">✈️ Bookings</a><a href="#budget">💰 Budget</a>
+  <a href="#wish">🥟 Wishlist</a><a href="#packing">🎒 Packing</a><a href="#notes">📝 Notes</a>
+</nav>
+
+<main class="wrap" id="app"></main>
+
+<button id="themeBtn">🎨 Theme</button>
+<aside id="drawer">
+  <div class="row" style="justify-content:space-between"><b style="font-size:18px">Website theme</b><button id="closeDrawer">✕</button></div>
+
+  <h3>Preset styles</h3>
+  <div class="presets" id="presets"></div>
+
+  <h3>Font (Google Fonts)</h3>
+  <select id="fontSel"></select>
+
+  <h3>Colours</h3>
+  <div class="row"><label style="margin:0;flex:1">Main <input type="color" id="accent"></label>
+  <label style="margin:0;flex:1">Second <input type="color" id="accent2"></label>
+  <button id="resetColors">Reset</button></div>
+
+  <h3>Background picture</h3>
+  <label>Paste an image link (from Google Images, Unsplash, etc. — right-click the image → "Copy image address")</label>
+  <input type="text" id="bgUrl" placeholder="https://...">
+  <div class="row" style="margin-top:8px"><button id="applyUrl">Use link</button></div>
+  <label>…or upload from your device</label>
+  <input type="file" id="bgFile" accept="image/*">
+  <label>Overlay darkness (keeps text readable)</label>
+  <input type="range" id="overlay" min="0" max="0.9" step="0.05" style="width:100%">
+  <div class="row" style="margin-top:10px"><button id="clearBg">Remove picture</button></div>
+</aside>
+<div class="flash" id="flash">Saved ✓</div>
+<div id="syncStatus">☁️ Connecting to shared trip…</div>
+
+<script>
+const KEY='hk-trip-dec-2027-v1';
+
+/* ---------- themes ---------- */
+const PRESETS={
+  neon:  {name:'Neon Night 霓虹',   bg:'#0b0b1a',bg2:'#1a0f2e',card:'rgba(20,20,45,.78)', text:'#f4f4ff',muted:'#a9a9c8',a:'#ff2d95',b:'#00e5ff',line:'rgba(255,255,255,.14)',input:'rgba(255,255,255,.07)',glow:1,dark:1},
+  taxi:  {name:'Taxi Red 的士',     bg:'#fff6e8',bg2:'#ffe3d6',card:'rgba(255,255,255,.85)',text:'#2b1717',muted:'#7a5a5a',a:'#d6212b',b:'#0a7d8c',line:'rgba(0,0,0,.14)',input:'rgba(0,0,0,.05)',glow:0,dark:0},
+  ferry: {name:'Star Ferry 天星小輪',bg:'#eaf5ee',bg2:'#cfe9dc',card:'rgba(255,255,255,.86)',text:'#10261d',muted:'#4f6b5e',a:'#0f7a5a',b:'#d99a00',line:'rgba(0,0,0,.14)',input:'rgba(0,0,0,.05)',glow:0,dark:0},
+  tea:   {name:'Milk Tea 茶餐廳',   bg:'#fbf0dc',bg2:'#f1d9b0',card:'rgba(255,252,244,.88)',text:'#3b2a1a',muted:'#7d6650',a:'#b8392b',b:'#a87b00',line:'rgba(0,0,0,.15)',input:'rgba(0,0,0,.05)',glow:0,dark:0},
+  peak:  {name:'Peak Mist 山頂',    bg:'#14222c',bg2:'#2a4152',card:'rgba(14,28,38,.8)',   text:'#eef6f8',muted:'#9fb7c2',a:'#7fd1c7',b:'#f0c987',line:'rgba(255,255,255,.16)',input:'rgba(255,255,255,.08)',glow:1,dark:1},
+  bauhinia:{name:'Bauhinia 洋紫荊',  bg:'#2a0a14',bg2:'#5a1224',card:'rgba(48,10,22,.8)',   text:'#fff1f3',muted:'#d6a5b0',a:'#ff6b81',b:'#ffd166',line:'rgba(255,255,255,.16)',input:'rgba(255,255,255,.08)',glow:1,dark:1}
+};
+const FONTS=['Noto Sans HK','Noto Serif HK','Poppins','Rubik','Bebas Neue','Playfair Display','Pacifico','Oswald'];
+
+/* ---------- data ---------- */
+const DEFAULT={
+  title:'Our Hong Kong Trip', subtitle:'December 2027',
+  start:'', end:'', rate:0.60,
+  theme:{preset:'neon',font:'Noto Sans HK',a:'',b:'',bgUrl:'',bgData:'',overlay:0.55},
+  days:[], flights:[{date:'',route:'',time:'',ref:''}], hotels:[{name:'',in:'',out:'',ref:'',addr:''}],
+  budget:[{item:'Flights',cat:'Transport',amt:'',paid:false},{item:'Hotel',cat:'Stay',amt:'',paid:false},{item:'Food',cat:'Food',amt:'',paid:false}],
+  wish:[{name:'Victoria Peak',type:'Sight',note:'',done:false},{name:'Star Ferry ride',type:'Sight',note:'',done:false},{name:'Dim sum / yum cha',type:'Food',note:'',done:false}],
+  packing:[{done:false,text:'Passport (valid 6+ months)'},{done:false,text:'Octopus card / payment app'},{done:false,text:'Power adapter (Hong Kong uses UK-style Type G)'},{done:false,text:'Light jacket (December is cool)'}],
+  notes:''
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S=load();
+function load(){
+  try{const r=JSON.parse(localStorage.getItem(KEY));if(r){const d=clone(DEFAULT);Object.assign(d,r);d.theme=Object.assign(clone(DEFAULT.theme),r.theme||{});return d}}catch(e){}
+  return clone(DEFAULT);
+}
+let st;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));if(window.tripCloudSave)window.tripCloudSave(S);flash('Saved ✓')}
+  catch(e){alert('Storage is full. Try a smaller background image or use an image link instead.')}
+}
+function saveSoon(){clearTimeout(st);st=setTimeout(save,300)}
+function flash(t){const f=document.getElementById('flash');f.textContent=t;f.classList.add('on');setTimeout(()=>f.classList.remove('on'),900)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* path helpers: "days.0.items.1.time" */
+function setP(path,val){const k=path.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=val}
+
+/* ---------- list config ---------- */
+const LISTS={
+  flights:{title:'✈️ Flights',cols:[['date','Date','date'],['route','Flight / route','text'],['time','Time','text'],['ref','Booking ref','text']],add:'+ Add flight'},
+  hotels:{title:'🏨 Hotels',cols:[['name','Hotel name','text'],['in','Check-in','date'],['out','Check-out','date'],['ref','Booking ref','text'],['addr','Address / nearest MTR','text']],add:'+ Add hotel'},
+  budget:{cols:[['item','Item','text'],['cat','Category','text'],['amt','HKD','number'],['paid','Paid','check']],add:'+ Add expense'},
+  wish:{cols:[['name','Place / dish','text'],['type','Type','text'],['note','Note','text'],['done','Done','check']],add:'+ Add idea'},
+  packing:{cols:[['done','','check'],['text','Item','text']],add:'+ Add item'}
+};
+function field(path,val,type,ph,cls){
+  if(type==='check')return `<input type="checkbox" data-p="${path}" ${val?'checked':''}>`;
+  return `<input class="${cls||''}" type="${type}" data-p="${path}" value="${esc(val)}" placeholder="${esc(ph||'')}" ${type==='number'?'step="any" inputmode="decimal"':''}>`;
+}
+function listHTML(key){
+  const L=LISTS[key];
+  let h=S[key].map((r,i)=>{
+    const done=(key==='packing'||key==='wish')&&r.done?' done':'';
+    return `<div class="row${done}">${L.cols.map(c=>field(`${key}.${i}.${c[0]}`,r[c[0]],c[2],c[1])).join('')}<button class="x" data-act="del" data-k="${key}" data-i="${i}" title="Delete">✕</button></div>`}).join('');
+  if(!S[key].length)h='<p class="empty">Nothing yet.</p>';
+  return h+`<button data-act="add" data-k="${key}">${L.add}</button>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const app=document.getElementById('app');
+  const days=S.days.map((d,i)=>`
+    <div class="card day">
+      <div class="head">
+        <b style="align-self:center">Day ${i+1}</b>
+        ${field(`days.${i}.date`,d.date,'date')}
+        ${field(`days.${i}.title`,d.title,'text','Day theme, e.g. Central & Peak')}
+        <button class="x" data-act="delday" data-i="${i}" title="Delete day">🗑</button>
+      </div>
+      ${d.items.map((it,j)=>`<div class="row item">
+        ${field(`days.${i}.items.${j}.time`,it.time,'text','Time','t')}
+        ${field(`days.${i}.items.${j}.text`,it.text,'text','Activity')}
+        ${field(`days.${i}.items.${j}.place`,it.place,'text','Place / MTR')}
+        ${field(`days.${i}.items.${j}.note`,it.note,'text','Note')}
+        <button class="x" data-act="delitem" data-i="${i}" data-j="${j}">✕</button></div>`).join('')}
+      <button data-act="additem" data-i="${i}">+ Add activity</button>
+    </div>`).join('');
+
+  app.innerHTML=`
+  <section id="itinerary"><h2>🗓 Itinerary <small>day by day</small></h2>
+    ${days||'<p class="empty">No days yet. Set your dates above and press “Generate days”, or add days manually.</p>'}
+    <div class="row"><button class="pri" data-act="gen">⚡ Generate days from dates</button><button data-act="addday">+ Add day</button></div>
+  </section>
+  <section id="bookings"><h2>✈️ Bookings <small>flights &amp; hotels</small></h2>
+    <div class="card"><b>Flights</b><div style="margin-top:8px">${listHTML('flights')}</div></div>
+    <div class="card"><b>Hotels</b><div style="margin-top:8px">${listHTML('hotels')}</div></div>
+  </section>
+  <section id="budget"><h2>💰 Budget <small>in HKD</small></h2>
+    <div class="stats">
+      <div class="stat"><b id="tTotal">0</b><span>Total HKD</span></div>
+      <div class="stat"><b id="tPaid">0</b><span>Paid HKD</span></div>
+      <div class="stat"><b id="tLeft">0</b><span>Still to pay HKD</span></div>
+      <div class="stat"><b id="tMyr">0</b><span>≈ MYR total</span></div>
+    </div>
+    <div class="card">
+      <div class="row"><span>Exchange rate: 1 HKD =</span><input type="number" step="any" data-p="rate" value="${esc(S.rate)}" style="max-width:100px;flex:none"><span>MYR (edit to today's rate)</span></div>
+      ${listHTML('budget')}
+    </div>
+  </section>
+  <section id="wish"><h2>🥟 Wishlist <small>places, food, shopping</small></h2><div class="card">${listHTML('wish')}</div></section>
+  <section id="packing"><h2>🎒 Packing list</h2><div class="card">${listHTML('packing')}</div></section>
+  <section id="notes"><h2>📝 Notes <small>visa, emergency contacts, tips…</small></h2>
+    <div class="card"><textarea data-p="notes" placeholder="Write anything here…">${esc(S.notes)}</textarea></div></section>
+  <footer>
+    <div class="row">
+      <button data-act="export">⬇ Backup (save file)</button>
+      <button data-act="import">⬆ Restore backup</button>
+      <button data-act="print">🖨 Print / PDF</button>
+      <button data-act="reset">♻ Reset everything</button>
+    </div>
+    <p>Trip changes sync through Firebase when connected. Use “Backup” to keep an offline copy.</p>
+  </footer>`;
+  document.querySelectorAll('[data-p="title"],[data-p="subtitle"],#start,#end').forEach(el=>{el.value=S[el.dataset.p]||''});
+  totals();countdown();
+}
+
+function totals(){
+  const t=S.budget.reduce((a,r)=>a+(parseFloat(r.amt)||0),0);
+  const p=S.budget.reduce((a,r)=>a+(r.paid?(parseFloat(r.amt)||0):0),0);
+  const f=n=>n.toLocaleString(undefined,{maximumFractionDigits:0});
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+  set('tTotal',f(t));set('tPaid',f(p));set('tLeft',f(t-p));set('tMyr',f(t*(parseFloat(S.rate)||0)));
+}
+function countdown(){
+  const el=document.getElementById('count');
+  if(!S.start){el.textContent='Pick your travel dates ✈️';return}
+  const d=Math.ceil((new Date(S.start+'T00:00:00')-new Date())/864e5);
+  const nights=(S.end&&S.end>=S.start)?Math.round((new Date(S.end)-new Date(S.start))/864e5):null;
+  el.textContent=(d>0?`${d} days to go`:d===0?'It starts today! 🎉':'Trip started — enjoy! 🎉')+(nights!==null?` · ${nights} nights`:'');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{
+  const el=e.target;if(!el.dataset||!el.dataset.p)return;
+  const v=el.type==='checkbox'?el.checked:el.value;
+  setP(el.dataset.p,v);
+  if(el.type==='checkbox'){const r=el.closest('.row');if(r&&/^(packing|wish)\./.test(el.dataset.p))r.classList.toggle('done',v)}
+  if(/^budget|^rate/.test(el.dataset.p))totals();
+  if(el.dataset.p==='start'||el.dataset.p==='end')countdown();
+  saveSoon();
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,k=b.dataset.k,i=+b.dataset.i,j=+b.dataset.j;
+  if(a==='add'){const o={};LISTS[k].cols.forEach(c=>o[c[0]]=c[2]==='check'?false:'');S[k].push(o)}
+  else if(a==='del'){S[k].splice(i,1)}
+  else if(a==='addday'){S.days.push({date:'',title:'',items:[{time:'',text:'',place:'',note:''}]})}
+  else if(a==='delday'){if(!confirm('Delete this whole day?'))return;S.days.splice(i,1)}
+  else if(a==='additem'){S.days[i].items.push({time:'',text:'',place:'',note:''})}
+  else if(a==='delitem'){S.days[i].items.splice(j,1)}
+  else if(a==='gen'){
+    if(!S.start||!S.end||S.end<S.start){alert('Please set a valid start and end date first.');return}
+    const have=new Set(S.days.map(d=>d.date));
+    let d=new Date(S.start+'T00:00:00'),n=0;const end=new Date(S.end+'T00:00:00');
+    while(d<=end&&n<60){const s=fmt(d);
+      if(!have.has(s))S.days.push({date:s,title:'',items:[{time:'',text:'',place:'',note:''}]});
+      d.setDate(d.getDate()+1);n++}
+    S.days.sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'));
+  }
+  else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='hongkong-trip-backup.json';l.click();return}
+  else if(a==='import'){const f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{localStorage.setItem(KEY,r.result);S=load();render();applyTheme();flash('Restored ✓')}catch(x){alert('Invalid file')}};r.readAsText(f.files[0])};f.click();return}
+  else if(a==='print'){window.print();return}
+  else if(a==='reset'){if(!confirm('Erase ALL trip information in this browser?'))return;localStorage.removeItem(KEY);S=load();render();applyTheme();return}
+  save();render();
+});
+function fmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+/* ---------- theme ---------- */
+function hex2rgb(h){h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16)).join(',')}
+function applyTheme(){
+  const T=S.theme,P=PRESETS[T.preset]||PRESETS.neon,r=document.documentElement.style;
+  const a=T.a||P.a,b=T.b||P.b;
+  r.setProperty('--bg',P.bg);r.setProperty('--bg2',P.bg2);r.setProperty('--card',P.card);r.setProperty('--text',P.text);
+  r.setProperty('--muted',P.muted);r.setProperty('--line',P.line);r.setProperty('--input',P.input);
+  r.setProperty('--accent',a);r.setProperty('--accent2',b);
+  r.setProperty('--glow',P.glow?`0 0 6px ${a},0 0 22px ${a}`:'none');
+  r.setProperty('--font',`'${T.font}'`);
+  document.getElementById('gfont').href=`https://fonts.googleapis.com/css2?family=${T.font.replace(/ /g,'+')}:wght@400;600;800&display=swap`;
+  const img=T.bgData||T.bgUrl;
+  document.body.classList.toggle('hasbg',!!img);
+  if(img){r.setProperty('--bgimg',`url("${img.replace(/"/g,'%22')}")`);
+    r.setProperty('--ov',`rgba(${hex2rgb(P.bg)},${T.overlay})`)}
+  document.documentElement.style.colorScheme=P.dark?'dark':'light';
+  // drawer UI
+  document.getElementById('presets').innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button class="preset ${k===T.preset?'on':''}" data-preset="${k}" style="background:${p.bg};color:${p.text}"><i style="background:${p.a}"></i><i style="background:${p.b}"></i><br>${p.name}</button>`).join('');
+  document.getElementById('fontSel').value=T.font;
+  document.getElementById('accent').value=a;document.getElementById('accent2').value=b;
+  document.getElementById('overlay').value=T.overlay;
+  document.getElementById('bgUrl').value=T.bgUrl||'';
+}
+document.getElementById('fontSel').innerHTML=FONTS.map(f=>`<option>${f}</option>`).join('');
+const drawer=document.getElementById('drawer');
+document.getElementById('themeBtn').onclick=()=>drawer.classList.toggle('open');
+document.getElementById('closeDrawer').onclick=()=>drawer.classList.remove('open');
+document.getElementById('presets').onclick=e=>{const b=e.target.closest('[data-preset]');if(!b)return;S.theme.preset=b.dataset.preset;S.theme.a='';S.theme.b='';save();applyTheme()};
+document.getElementById('fontSel').onchange=e=>{S.theme.font=e.target.value;save();applyTheme()};
+document.getElementById('accent').oninput=e=>{S.theme.a=e.target.value;saveSoon();applyTheme()};
+document.getElementById('accent2').oninput=e=>{S.theme.b=e.target.value;saveSoon();applyTheme()};
+document.getElementById('resetColors').onclick=()=>{S.theme.a='';S.theme.b='';save();applyTheme()};
+document.getElementById('overlay').oninput=e=>{S.theme.overlay=+e.target.value;saveSoon();applyTheme()};
+document.getElementById('applyUrl').onclick=()=>{const u=document.getElementById('bgUrl').value.trim();S.theme.bgUrl=u;S.theme.bgData='';save();applyTheme()};
+document.getElementById('clearBg').onclick=()=>{S.theme.bgUrl='';S.theme.bgData='';save();applyTheme()};
+document.getElementById('bgFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{const im=new Image();im.onload=()=>{
+      const m=1600,s=Math.min(1,m/Math.max(im.width,im.height));
+      const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      S.theme.bgData=c.toDataURL('image/jpeg',.75);S.theme.bgUrl='';save();applyTheme()};
+    im.src=rd.result};
+  rd.readAsDataURL(f);
+};
+
+render();applyTheme();
+window.tripReceiveRemote = function(data){ if(data && typeof data==='object'){ S=data; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} render(); applyTheme(); flash('☁️ Shared trip updated'); } };
+window.tripGetLocal = function(){ return S; };
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const firebaseConfig = {
+  apiKey: 'AIzaSyD0qTx9qBUyOjx3c-ygSPPdpc73T8zbZUY',
+  authDomain: 'hong-kong-trip-2027.firebaseapp.com',
+  projectId: 'hong-kong-trip-2027',
+  storageBucket: 'hong-kong-trip-2027.firebasestorage.app',
+  messagingSenderId: '898203594824',
+  appId: '1:898203594824:web:3434da18c58d6565e0687d',
+  measurementId: 'G-M5GMY6RLKC'
+};
+const status = document.getElementById('syncStatus');
+const setStatus = t => { status.textContent = t; };
+try {
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  await signInAnonymously(auth);
+  const tripRef = doc(db, 'trips', 'hk-trip-dec-2027');
+  let firstSnapshot = true;
+  let applyingRemote = false;
+  let saveTimer;
+  window.tripCloudSave = data => {
+    if (applyingRemote || !auth.currentUser) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      try { await setDoc(tripRef, { data, updatedAt: serverTimestamp() }); setStatus('☁️ Synced'); }
+      catch (e) { setStatus('⚠️ Sync error — check Firestore rules'); console.error(e); }
+    }, 500);
+  };
+  const snap = await getDoc(tripRef);
+  if (snap.exists() && snap.data().data) { applyingRemote = true; window.tripReceiveRemote(snap.data().data); applyingRemote = false; }
+  else { await setDoc(tripRef, { data: window.tripGetLocal(), updatedAt: serverTimestamp() }); }
+  onSnapshot(tripRef, snapshot => {
+    if (!snapshot.exists() || !snapshot.data().data) return;
+    const data = snapshot.data().data;
+    if (JSON.stringify(data) !== JSON.stringify(window.tripGetLocal())) {
+      applyingRemote = true; window.tripReceiveRemote(data); applyingRemote = false;
+    }
+    setStatus('☁️ Shared trip synced');
+  }, error => { setStatus('⚠️ Sync unavailable — check Firestore rules'); console.error(error); });
+} catch (e) {
+  console.error(e);
+  setStatus(e.code === 'auth/operation-not-allowed' ? '⚠️ Enable Anonymous sign-in in Firebase' : '⚠️ Firebase setup needed');
+}
+</script>
+</body>
+</html>
