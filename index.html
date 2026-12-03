@@ -151,6 +151,7 @@ footer .row{justify-content:center}
 </aside>
 <div class="flash" id="flash">Saved ✓</div>
 <div id="syncStatus">☁️ Connecting to shared trip…</div>
+<button id="manualSyncBtn" type="button" style="position:fixed;right:16px;top:70px;z-index:31">☁️ Sync Now</button>
 
 <script>
 const KEY='hk-trip-dec-2027-v1';
@@ -169,7 +170,7 @@ const FONTS=['Noto Sans HK','Noto Serif HK','Poppins','Rubik','Bebas Neue','Play
 /* ---------- data ---------- */
 const DEFAULT={
   title:'Our Hong Kong Trip', subtitle:'December 2027',
-  start:'', end:'', rate:0.60, rateUpdatedDate:'',
+  start:'', end:'', rate:0.53, rateUpdatedDate:'',
   theme:{preset:'neon',font:'Noto Sans HK',a:'',b:'',bgUrl:'',bgData:'',overlay:0.55},
   days:[], flights:[{date:'',route:'',time:'',ref:''}], hotels:[{name:'',in:'',out:'',ref:'',addr:''}],
   budget:[{item:'Flights',cat:'Transport',amt:'',paid:false},{item:'Hotel',cat:'Stay',amt:'',paid:false},{item:'Food',cat:'Food',amt:'',paid:false}],
@@ -180,12 +181,12 @@ const DEFAULT={
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=load();
 function load(){
-  try{const r=JSON.parse(localStorage.getItem(KEY));if(r){const d=clone(DEFAULT);Object.assign(d,r);d.theme=Object.assign(clone(DEFAULT.theme),r.theme||{});return d}}catch(e){}
+  try{const r=JSON.parse(localStorage.getItem(KEY));if(r){const d=clone(DEFAULT);Object.assign(d,r);d.theme=Object.assign(clone(DEFAULT.theme),r.theme||{});const savedRate=Number(r.rate);d.rate=Number.isFinite(savedRate)&&savedRate>0?savedRate:0.53;d.rateUpdatedDate=typeof r.rateUpdatedDate==='string'?r.rateUpdatedDate:'';return d}}catch(e){}
   return clone(DEFAULT);
 }
 let st;
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(S));if(window.tripCloudSave)window.tripCloudSave(S);flash('Saved ✓')}
+  try{localStorage.setItem(KEY,JSON.stringify(S));if(window.tripMarkDirty)window.tripMarkDirty();flash('Saved on this device ✓')}
   catch(e){alert('Storage is full. Try a smaller background image or use an image link instead.')}
 }
 function saveSoon(){clearTimeout(st);st=setTimeout(save,300)}
@@ -253,7 +254,7 @@ function render(){
       <div class="stat"><b id="tMyr">0</b><span>≈ MYR total</span></div>
     </div>
     <div class="card">
-      <div class="row"><span>Exchange rate: 1 HKD =</span><input type="number" step="any" data-p="rate" value="${esc(S.rate)}" style="max-width:100px;flex:none"><span>MYR (auto-updates daily)</span></div>
+      <div class="row"><span>Exchange rate: 1 HKD =</span><input type="number" step="any" data-p="rate" value="${esc(S.rate ?? 0.53)}" style="max-width:100px;flex:none"><span>MYR (auto-updates daily)</span></div>
       ${listHTML('budget')}
     </div>
   </section>
@@ -268,7 +269,7 @@ function render(){
       <button data-act="print">🖨 Print / PDF</button>
       <button data-act="reset">♻ Reset everything</button>
     </div>
-    <p>Trip changes sync through Firebase when connected. Use “Backup” to keep an offline copy.</p>
+    <p>Changes are saved on this device first. Tap “Sync Now” when you are ready to share them with everyone. Use “Backup” to keep an offline copy.</p>
   </footer>`;
   document.querySelectorAll('[data-p="title"],[data-p="subtitle"],#start,#end').forEach(el=>{el.value=S[el.dataset.p]||''});
   totals();countdown();
@@ -373,13 +374,13 @@ document.getElementById('bgFile').onchange=e=>{
 };
 
 render();applyTheme();
-window.tripReceiveRemote = function(data){ if(data && typeof data==='object'){ S=data; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} render(); applyTheme(); flash('☁️ Shared trip updated'); } };
+window.tripReceiveRemote = function(data){ if(data && typeof data==='object'){ const incoming=clone(DEFAULT); Object.assign(incoming,data); incoming.theme=Object.assign(clone(DEFAULT.theme),data.theme||{}); const remoteRate=Number(data.rate); incoming.rate=Number.isFinite(remoteRate)&&remoteRate>0?remoteRate:0.53; incoming.rateUpdatedDate=typeof data.rateUpdatedDate==='string'?data.rateUpdatedDate:''; S=incoming; try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} render(); applyTheme(); flash('☁️ Shared trip updated'); } };
 window.tripGetLocal = function(){ return S; };
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const firebaseConfig = {
   apiKey: 'AIzaSyD0qTx9qBUyOjx3c-ygSPPdpc73T8zbZUY',
   authDomain: 'hong-kong-trip-2027.firebaseapp.com',
@@ -397,25 +398,58 @@ try {
   const db = getFirestore(app);
   await signInAnonymously(auth);
   const tripRef = doc(db, 'trips', 'hk-trip-dec-2027');
-  let firstSnapshot = true;
   let applyingRemote = false;
-  let saveTimer;
-  window.tripCloudSave = data => {
-    if (applyingRemote || !auth.currentUser) return;
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(async () => {
-      try { await setDoc(tripRef, { data, updatedAt: serverTimestamp() }); setStatus('☁️ Synced'); }
-      catch (e) { setStatus('⚠️ Sync error — check Firestore rules'); console.error(e); }
-    }, 500);
+  let hasLocalChanges = false;
+  window.tripMarkDirty = () => {
+    hasLocalChanges = true;
+    setStatus('📝 Unsynced changes · tap Sync Now when ready');
   };
+  window.tripManualSync = async () => {
+    if (!auth.currentUser) { setStatus('⚠️ Not connected'); return; }
+    const btn = document.getElementById('manualSyncBtn');
+    btn.disabled = true;
+    setStatus('☁️ Syncing…');
+    try {
+      await setDoc(tripRef, { data: window.tripGetLocal(), updatedAt: serverTimestamp() });
+      hasLocalChanges = false;
+      setStatus('☁️ Synced · all travellers updated');
+    } catch (e) {
+      setStatus('⚠️ Sync error — check Firestore rules');
+      console.error(e);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  document.getElementById('manualSyncBtn').addEventListener('click', () => window.tripManualSync());
   const snap = await getDoc(tripRef);
-  if (snap.exists() && snap.data().data) { applyingRemote = true; window.tripReceiveRemote(snap.data().data); applyingRemote = false; }
-  else { await setDoc(tripRef, { data: window.tripGetLocal(), updatedAt: serverTimestamp() }); }
+  if (snap.exists() && snap.data().data) {
+    applyingRemote = true;
+    window.tripReceiveRemote(snap.data().data);
+    applyingRemote = false;
+  } else {
+    await setDoc(tripRef, { data: window.tripGetLocal(), updatedAt: serverTimestamp() });
+  }
   onSnapshot(tripRef, snapshot => {
     if (!snapshot.exists() || !snapshot.data().data) return;
     const data = snapshot.data().data;
+    if (hasLocalChanges) {
+      // Keep this device's unfinished edits; only accept independently updated FX fields.
+      const local = window.tripGetLocal();
+      if (data.rateUpdatedDate && data.rateUpdatedDate !== local.rateUpdatedDate) {
+        local.rate = Number(data.rate) > 0 ? Number(data.rate) : local.rate;
+        local.rateUpdatedDate = data.rateUpdatedDate;
+        window.tripReceiveRemote(local);
+        hasLocalChanges = true;
+        setStatus('📝 Your edits are waiting · exchange rate refreshed');
+      } else {
+        setStatus('📝 Unsynced changes · tap Sync Now when ready');
+      }
+      return;
+    }
     if (JSON.stringify(data) !== JSON.stringify(window.tripGetLocal())) {
-      applyingRemote = true; window.tripReceiveRemote(data); applyingRemote = false;
+      applyingRemote = true;
+      window.tripReceiveRemote(data);
+      applyingRemote = false;
     }
     setStatus('☁️ Shared trip synced');
   }, error => { setStatus('⚠️ Sync unavailable — check Firestore rules'); console.error(error); });
@@ -424,7 +458,7 @@ try {
   try {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date());
     const currentData = window.tripGetLocal();
-    if (currentData.rateUpdatedDate !== today) {
+    if (currentData.rateUpdatedDate !== today || !Number.isFinite(Number(currentData.rate)) || Number(currentData.rate) <= 0) {
       const response = await fetch('https://open.er-api.com/v6/latest/HKD', { cache: 'no-store' });
       if (!response.ok) throw new Error('Exchange-rate request failed');
       const exchange = await response.json();
