@@ -169,7 +169,7 @@ const FONTS=['Noto Sans HK','Noto Serif HK','Poppins','Rubik','Bebas Neue','Play
 /* ---------- data ---------- */
 const DEFAULT={
   title:'Our Hong Kong Trip', subtitle:'December 2027',
-  start:'', end:'', rate:0.60,
+  start:'', end:'', rate:0.60, rateUpdatedDate:'',
   theme:{preset:'neon',font:'Noto Sans HK',a:'',b:'',bgUrl:'',bgData:'',overlay:0.55},
   days:[], flights:[{date:'',route:'',time:'',ref:''}], hotels:[{name:'',in:'',out:'',ref:'',addr:''}],
   budget:[{item:'Flights',cat:'Transport',amt:'',paid:false},{item:'Hotel',cat:'Stay',amt:'',paid:false},{item:'Food',cat:'Food',amt:'',paid:false}],
@@ -253,7 +253,7 @@ function render(){
       <div class="stat"><b id="tMyr">0</b><span>≈ MYR total</span></div>
     </div>
     <div class="card">
-      <div class="row"><span>Exchange rate: 1 HKD =</span><input type="number" step="any" data-p="rate" value="${esc(S.rate)}" style="max-width:100px;flex:none"><span>MYR (edit to today's rate)</span></div>
+      <div class="row"><span>Exchange rate: 1 HKD =</span><input type="number" step="any" data-p="rate" value="${esc(S.rate)}" style="max-width:100px;flex:none"><span>MYR (auto-updates daily)</span></div>
       ${listHTML('budget')}
     </div>
   </section>
@@ -419,6 +419,29 @@ try {
     }
     setStatus('☁️ Shared trip synced');
   }, error => { setStatus('⚠️ Sync unavailable — check Firestore rules'); console.error(error); });
+  // Refresh HKD→MYR once per Malaysia calendar day when someone opens the trip.
+  // The refreshed value is saved to Firestore so all four travellers share it.
+  try {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }).format(new Date());
+    const currentData = window.tripGetLocal();
+    if (currentData.rateUpdatedDate !== today) {
+      const response = await fetch('https://open.er-api.com/v6/latest/HKD', { cache: 'no-store' });
+      if (!response.ok) throw new Error('Exchange-rate request failed');
+      const exchange = await response.json();
+      const latestRate = Number(exchange?.rates?.MYR);
+      if (exchange.result !== 'success' || !Number.isFinite(latestRate) || latestRate <= 0) {
+        throw new Error('MYR exchange rate unavailable');
+      }
+      currentData.rate = Number(latestRate.toFixed(4));
+      currentData.rateUpdatedDate = today;
+      window.tripReceiveRemote(currentData);
+      window.tripCloudSave(currentData);
+      setStatus('☁️ Rate updated today · shared');
+    }
+  } catch (rateError) {
+    console.warn('Daily exchange-rate update failed:', rateError);
+    setStatus('⚠️ Rate update unavailable · showing last saved rate');
+  }
 } catch (e) {
   console.error(e);
   setStatus(e.code === 'auth/operation-not-allowed' ? '⚠️ Enable Anonymous sign-in in Firebase' : '⚠️ Firebase setup needed');
